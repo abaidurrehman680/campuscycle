@@ -10,6 +10,15 @@ Bike-share operators need to see how hour, weather, season, holidays, and workin
 
 CampusCycle cleans the UCI hourly Capital Bikeshare dataset with Pandas/NumPy, exposes live analytics and prediction APIs via FastAPI, and ships a React dashboard. A LangChain + FAISS assistant routes numeric questions to analytics functions and cites public documents for knowledge questions. Groq is used when `GROQ_API_KEY` is set.
 
+## Links
+
+- GitHub: https://github.com/abaidurrehman680/campuscycle
+- Live frontend: pending. Render did not create `campuscycle-ui`.
+- Live backend: pending. Render did not create `campuscycle-api`.
+- LinkedIn: https://www.linkedin.com/feed/update/urn:li:share:7542565682270502912/
+
+Render live URLs are not available yet. The Render workspace billing status is `PAYMENT_METHOD_REQUIRED`, and Blueprint, free web service, and static site creation all stopped at a card verification prompt. No payment card was added, so no `onrender.com` URL was issued. Do not treat guessed hostnames such as `campuscycle-api.onrender.com` or `campuscycle-ui.onrender.com` as this project's live app.
+
 ## Features
 
 - KPI cards with date range, season, weather, working-day, holiday, year, and hour filters
@@ -177,11 +186,11 @@ Shared analytics filters: `date_from`, `date_to`, `season`, `weather`, `workingd
 
 ## Deploy on Render
 
-GitHub remote, live URLs, and LinkedIn publishing are **not done** until you create those accounts.
+The public GitHub repository is https://github.com/abaidurrehman680/campuscycle. Live Render URLs are still pending because this Render workspace requires a payment method before it will create the free services.
 
 ### Backend (Web Service)
 
-1. Push this folder to GitHub.
+1. Use the public repo https://github.com/abaidurrehman680/campuscycle.
 2. Open https://dashboard.render.com and click **New +** → **Web Service**.
 3. Connect the repo. Set **Root Directory** to `backend` if the repo root is `campuscycle`.
 4. Runtime: **Docker**. Dockerfile path: `Dockerfile`.
@@ -205,7 +214,7 @@ GitHub remote, live URLs, and LinkedIn publishing are **not done** until you cre
 
 ### After deploy
 
-Update this README and `docs/linkedin_draft.md` with the real GitHub and Render links. Take screenshots of Overview, Explore, Predictions, Scenario, and Assistant.
+When Render issues real service URLs, replace the pending notes in this README and `docs/linkedin_draft.md` with those exact links. Do not invent `onrender.com` hostnames. Screenshots of Overview, Explore, Predictions, Scenario, and Assistant are already in `docs/screenshots/`.
 
 ## Limitations
 
