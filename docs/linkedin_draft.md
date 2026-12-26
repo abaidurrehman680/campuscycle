@@ -6,7 +6,8 @@ I cleaned the UCI Capital Bikeshare hourly dataset, documented season and weathe
 
 The React + FastAPI app shows live KPIs, date/holiday filters, searchable records, CSV export, prediction metrics, and a two-scenario simulator. The assistant cites public mobility sources and answers dataset totals from analytics functions rather than guessed numbers.
 
-GitHub: <add after you create the repo>
-Live dashboard: <add after Render deploy>
+GitHub: https://github.com/abaidurrehman680/campuscycle
+Live dashboard: pending. Render has not issued a frontend or backend URL yet because this workspace requires a payment card before free deploys, and no card was added.
+Published post: https://www.linkedin.com/feed/update/urn:li:share:7542565682270502912/
 
 #DataScience #MachineLearning #FastAPI #React #BikeShare
