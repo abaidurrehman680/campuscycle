@@ -1,0 +1,12 @@
+# LinkedIn draft
+
+Built **CampusCycle**, an Introduction to Data Science project on hourly bike-share demand.
+
+I cleaned the UCI Capital Bikeshare hourly dataset, documented season and weather quirks, created 15 EDA charts, and trained an interpretable Linear Regression model with a chronological split. The served model beats an hour-and-working-day baseline, while Random Forest is reported only as a comparison.
+
+The React + FastAPI app shows live KPIs, date/holiday filters, searchable records, CSV export, prediction metrics, and a two-scenario simulator. The assistant cites public mobility sources and answers dataset totals from analytics functions rather than guessed numbers.
+
+GitHub: <add after you create the repo>
+Live dashboard: <add after Render deploy>
+
+#DataScience #MachineLearning #FastAPI #React #BikeShare
