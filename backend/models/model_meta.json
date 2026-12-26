@@ -1,0 +1,157 @@
+{
+  "metrics": {
+    "mae": 98.69053706265214,
+    "rmse": 133.81921898176572,
+    "r2": 0.6316339439023226,
+    "n_train": 13903,
+    "n_test": 3476,
+    "train_end": "2012-08-07 11:00:00",
+    "test_start": "2012-08-07 12:00:00",
+    "split": "chronological_80_20",
+    "features": [
+      "season",
+      "mnth",
+      "hr",
+      "weekday",
+      "weathersit",
+      "yr",
+      "holiday",
+      "workingday",
+      "temp",
+      "atemp",
+      "hum",
+      "windspeed"
+    ],
+    "target": "cnt",
+    "baseline": {
+      "mae": 101.55009667916252,
+      "rmse": 144.91725611198723,
+      "r2": 0.5680009144383406,
+      "method": "train_mean_by_hour_and_workingday"
+    },
+    "random_forest": {
+      "mae": 66.47695527021746,
+      "rmse": 97.08101664067755,
+      "r2": 0.8061297126726916
+    },
+    "linear_log1p": {
+      "mae": 80.38395174919172,
+      "rmse": 117.38452308402779,
+      "r2": 0.7165579356976464
+    },
+    "notes": "casual and registered were excluded because they sum to cnt (target leakage). A chronological split was used so future hours are not used to train on the past. Linear Regression is the required interpretable model. It underfits sharp commute peaks (see docs/figures/ml_error_by_hour.png) because demand is not perfectly linear. Random Forest is reported as a comparison model only. This is a historical estimate, not a live operations forecast.",
+    "underfit_note": "Largest Linear Regression errors concentrate in morning and evening commute hours, where demand jumps faster than a straight-line model can follow."
+  },
+  "options": {
+    "seasons": [
+      {
+        "value": 1,
+        "label": "Winter"
+      },
+      {
+        "value": 2,
+        "label": "Spring"
+      },
+      {
+        "value": 3,
+        "label": "Summer"
+      },
+      {
+        "value": 4,
+        "label": "Fall"
+      }
+    ],
+    "weathers": [
+      {
+        "value": 1,
+        "label": "Clear"
+      },
+      {
+        "value": 2,
+        "label": "Mist"
+      },
+      {
+        "value": 3,
+        "label": "Light rain/snow"
+      },
+      {
+        "value": 4,
+        "label": "Heavy rain/snow"
+      }
+    ],
+    "weekdays": [
+      {
+        "value": 0,
+        "label": "Sunday"
+      },
+      {
+        "value": 1,
+        "label": "Monday"
+      },
+      {
+        "value": 2,
+        "label": "Tuesday"
+      },
+      {
+        "value": 3,
+        "label": "Wednesday"
+      },
+      {
+        "value": 4,
+        "label": "Thursday"
+      },
+      {
+        "value": 5,
+        "label": "Friday"
+      },
+      {
+        "value": 6,
+        "label": "Saturday"
+      }
+    ],
+    "hours": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "years": [
+      2011,
+      2012
+    ]
+  }
+}
