@@ -70,7 +70,7 @@ export default function About() {
         <h3>Stack</h3>
         <p>
           Python · Pandas · NumPy · Matplotlib · Seaborn · Scikit-learn · LangChain · FAISS ·
-          FastAPI · React · Recharts · Docker · Render
+          FastAPI · React · Recharts · Docker · Vercel
         </p>
       </div>
     </div>

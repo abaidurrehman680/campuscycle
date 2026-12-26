@@ -9,4 +9,4 @@
 7. Results: baseline vs LR vs RF; LR underfits commute peaks
 8. App demo: Overview filters, Explore search/export, Insights, Predictions, Scenario compare
 9. RAG: classify, analytics for numbers, cited public sources
-10. Limits and next steps: no live inventory; GitHub is public; Render URLs stay pending until a payment method is added on Render
+10. Limits and next steps: no live inventory; GitHub is public; Render required a payment method, so the live demo is on Vercel at https://campuscycle-ui.vercel.app with API https://campuscycle-api.vercel.app

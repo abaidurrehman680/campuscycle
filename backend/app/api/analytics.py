@@ -3,7 +3,7 @@ from __future__ import annotations
 import io
 from typing import Optional
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
 from app.services.data import apply_filters, compute_kpis, get_filter_options, load_rides
@@ -218,7 +218,7 @@ def charts(
             "matrix": [[round(float(v), 1) for v in row] for row in pivot.values],
         }
 
-    if chart_name == "temp_demand":
+    if chart_name in {"temp_demand", "temp"}:
         sample = df[["temp_c", "cnt"]].dropna()
         if len(sample) > 800:
             sample = sample.sample(800, random_state=42)
@@ -236,7 +236,7 @@ def charts(
             "values": [int(v) for v in s.values],
         }
 
-    return {"error": f"Unknown chart: {chart_name}"}
+    raise HTTPException(status_code=404, detail=f"Unknown chart: {chart_name}")
 
 
 @router.get("/insights")

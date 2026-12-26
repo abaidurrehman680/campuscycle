@@ -54,7 +54,11 @@ export default function Assistant() {
           Index ready: {status?.index_ready ? 'yes' : 'builds on first ask'} · Docs:{' '}
           {status?.doc_count ?? '—'} · Groq:{' '}
           {status?.groq_configured ? 'configured' : 'not set (retrieval fallback)'} · Embeddings:{' '}
-          {status?.hosted_embeddings ? 'hosted API' : 'local MiniLM fallback'}
+          {status?.hosted_embeddings
+            ? 'hosted API'
+            : status?.embedding_backend === 'tfidf'
+              ? 'TF-IDF'
+              : 'local MiniLM fallback'}
         </div>
       </div>
       <StatusBanner loading={loading} error={error} />

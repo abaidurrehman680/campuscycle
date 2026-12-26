@@ -13,11 +13,12 @@ CampusCycle cleans the UCI hourly Capital Bikeshare dataset with Pandas/NumPy, e
 ## Links
 
 - GitHub: https://github.com/abaidurrehman680/campuscycle
-- Live frontend: pending. Render did not create `campuscycle-ui`.
-- Live backend: pending. Render did not create `campuscycle-api`.
+- Live frontend: https://campuscycle-ui.vercel.app
+- Live backend: https://campuscycle-api.vercel.app
+- API docs: https://campuscycle-api.vercel.app/docs
 - LinkedIn: https://www.linkedin.com/feed/update/urn:li:share:7542565682270502912/
 
-Render live URLs are not available yet. The Render workspace billing status is `PAYMENT_METHOD_REQUIRED`, and Blueprint, free web service, and static site creation all stopped at a card verification prompt. No payment card was added, so no `onrender.com` URL was issued. Do not treat guessed hostnames such as `campuscycle-api.onrender.com` or `campuscycle-ui.onrender.com` as this project's live app.
+The live app is deployed on Vercel. Render required a payment method before services could be created, so Vercel was used instead. No payment card was added.
 
 ## Features
 
@@ -29,7 +30,7 @@ Render live URLs are not available yet. The Render workspace billing status is `
 - Linear Regression vs hour+working-day baseline, with Random Forest comparison
 - RAG assistant with source citations and analytics routing for totals
 - Sidebar navigation, dark/light mode, loading/empty/error/wake-up states
-- Pytest, Docker Compose, and Render-ready config
+- Pytest, Docker Compose, and Vercel deploy config
 
 ## Dataset
 
@@ -62,7 +63,7 @@ Cleaned CSV  -->  KPIs, EDA figures, trained model
 | RAG | LangChain, FAISS, optional LangGraph routing, Groq |
 | API | FastAPI, Uvicorn, Pytest |
 | UI | React (Vite), React Router, Recharts |
-| Ops | Docker, Docker Compose, Render |
+| Ops | Docker, Docker Compose, Vercel |
 
 ## Project structure
 
@@ -164,7 +165,7 @@ Holdout metrics on the original count scale:
 
 - Public sources live in `backend/rag_docs/` with name, URL, and licence
 - Numeric questions such as “How many total rentals are in 2012?” are answered by analytics functions
-- Embeddings: hosted API if `GEMINI_API_KEY` / `GOOGLE_API_KEY` is set; otherwise local MiniLM
+- Embeddings: hosted API if `GEMINI_API_KEY` / `GOOGLE_API_KEY` is set; otherwise TF-IDF on the live Vercel host, or local MiniLM when that package is installed
 - LLM: Groq `llama-3.1-8b-instant` when `GROQ_API_KEY` is set
 
 ## API overview
@@ -184,44 +185,45 @@ Holdout metrics on the original count scale:
 
 Shared analytics filters: `date_from`, `date_to`, `season`, `weather`, `workingday`, `holiday`, `year`, `hour`.
 
-## Deploy on Render
+## Deploy on Vercel
 
-The public GitHub repository is https://github.com/abaidurrehman680/campuscycle. Live Render URLs are still pending because this Render workspace requires a payment method before it will create the free services.
+The public GitHub repository is https://github.com/abaidurrehman680/campuscycle. The live services are:
 
-### Backend (Web Service)
+- Frontend: https://campuscycle-ui.vercel.app
+- Backend: https://campuscycle-api.vercel.app
 
-1. Use the public repo https://github.com/abaidurrehman680/campuscycle.
-2. Open https://dashboard.render.com and click **New +** → **Web Service**.
-3. Connect the repo. Set **Root Directory** to `backend` if the repo root is `campuscycle`.
-4. Runtime: **Docker**. Dockerfile path: `Dockerfile`.
-5. Instance: Free is enough for a demo, but the first request can sleep.
-6. Environment:
+Vercel Hobby hosts both apps without a payment card. Render required a payment method, so Vercel was used instead.
+
+### Backend (FastAPI)
+
+1. Create a Vercel project from `backend/`.
+2. Framework preset: FastAPI. Python 3.12 is set in `backend/.python-version`.
+3. Install production packages from `backend/requirements-prod.txt` so the function stays under the Hobby Python bundle limit.
+4. Environment:
+   - `EMBEDDING_BACKEND` = `tfidf`
+   - `CORS_ALLOW_ALL` = `true`
    - `GROQ_API_KEY` = your key (optional)
-   - `GEMINI_API_KEY` = optional hosted embeddings
-   - `CORS_ORIGINS` = `https://YOUR-FRONTEND.onrender.com`
-   - `CORS_ALLOW_ALL` = `false`
-7. Create the service and wait until `/api/health` returns `{"status":"ok"}`.
+5. Confirm `https://campuscycle-api.vercel.app/api/health` returns `{"status":"ok"}`.
 
-### Frontend (Static Site)
+### Frontend (Vite)
 
-1. Click **New +** → **Static Site**.
-2. Root Directory: `frontend`.
-3. Build Command: `npm install && npm run build`
-4. Publish Directory: `dist`
-5. Environment: `VITE_API_URL=https://YOUR-BACKEND.onrender.com`
-6. Redirects/Rewrites: Source `/*` → Destination `/index.html` → Action **Rewrite** (SPA).
-7. Open the static URL and confirm Overview KPIs load from the live API.
+1. Create a Vercel project from `frontend/`.
+2. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
+3. `frontend/vercel.json` rewrites SPA routes to `index.html`.
+4. Environment: `VITE_API_URL=https://campuscycle-api.vercel.app`
+5. Open https://campuscycle-ui.vercel.app and confirm Overview KPIs load from the live API.
 
 ### After deploy
 
-When Render issues real service URLs, replace the pending notes in this README and `docs/linkedin_draft.md` with those exact links. Do not invent `onrender.com` hostnames. Screenshots of Overview, Explore, Predictions, Scenario, and Assistant are already in `docs/screenshots/`.
+Use the exact Vercel URLs above. Screenshots of Overview, Explore, Predictions, Scenario, and Assistant are already in `docs/screenshots/`.
 
 ## Limitations
 
 - Historical 2011–2012 citywide demand, not live station inventory
 - Linear Regression underfits commute peaks
 - Scenario values are model estimates, not an operations forecast
-- Free Render services sleep and can show the wake-up banner
+- The live Vercel API uses TF-IDF embeddings and retrieval fallback unless `GROQ_API_KEY` is set
+- Render required a payment method, so the live app is hosted on Vercel
 
 ## LinkedIn post draft
 

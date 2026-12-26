@@ -33,7 +33,7 @@ Explain the project as: cleaned hourly bike-share data, explored demand patterns
 27. **What happens without GROQ_API_KEY?** The assistant returns grounded retrieval snippets.
 28. **Name two public RAG sources.** UCI Bike Sharing Dataset and NACTO Bike Share Station Siting Guide.
 29. **What is a current limitation?** The model is historical and citywide, not a live station forecast.
-30. **How would you deploy?** Backend as a Render Web Service, frontend as a Static Site with `VITE_API_URL`.
+30. **How would you deploy?** Backend as a Vercel FastAPI function, frontend as a Vercel Vite site with `VITE_API_URL` pointing at the live API.
 
 ## 5 small changes an examiner might ask
 

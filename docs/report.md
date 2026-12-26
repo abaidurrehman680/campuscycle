@@ -45,4 +45,4 @@ FastAPI serves filtered KPIs, charts, searchable records, CSV export, prediction
 - Historical 2011-2012 citywide counts, not live station inventory.
 - Linear Regression cannot follow every nonlinear commute spike.
 - Scenario outputs are model estimates, not an operations forecast.
-- GitHub is public at https://github.com/abaidurrehman680/campuscycle. Render live URLs are still pending because the Render workspace requires a payment method, and no card was added.
+- GitHub is public at https://github.com/abaidurrehman680/campuscycle. The live dashboard is https://campuscycle-ui.vercel.app and the live API is https://campuscycle-api.vercel.app. Render required a payment method, so Vercel was used instead. No payment card was added.

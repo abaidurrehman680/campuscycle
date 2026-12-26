@@ -8,7 +8,22 @@ from typing import Any, TypedDict
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS_DIR = ROOT / "rag_docs"
-INDEX_DIR = ROOT / "rag_index"
+
+
+def _index_dir() -> Path:
+    """Keep the FAISS files writable on read-only hosts such as Vercel."""
+    override = os.getenv("RAG_INDEX_DIR", "").strip()
+    if override:
+        return Path(override)
+    bundled = ROOT / "rag_index"
+    if (bundled / "index.faiss").exists():
+        return bundled
+    if os.getenv("VERCEL"):
+        return Path("/tmp/campuscycle_rag_index")
+    return bundled
+
+
+INDEX_DIR = _index_dir()
 
 NUMERIC_HINTS = (
     "how many",
