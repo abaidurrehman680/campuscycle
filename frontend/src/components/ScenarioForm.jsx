@@ -47,11 +47,23 @@ export default function ScenarioForm({ title, options, form, onChange, onSubmit,
         </div>
         <div className="field">
           <label>Month</label>
-          <input type="number" min="1" max="12" value={form.mnth} onChange={set('mnth')} />
+          <select value={form.mnth} onChange={set('mnth')}>
+            {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((name, index) => (
+              <option key={name} value={index + 1}>
+                {name}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="field">
           <label>Hour</label>
-          <input type="number" min="0" max="23" value={form.hr} onChange={set('hr')} />
+          <select value={form.hr} onChange={set('hr')}>
+            {Array.from({ length: 24 }, (_, hour) => (
+              <option key={hour} value={hour}>
+                {String(hour).padStart(2, '0')}:00
+              </option>
+            ))}
+          </select>
         </div>
         <div className="field">
           <label>Weekday</label>
@@ -97,12 +109,12 @@ export default function ScenarioForm({ title, options, form, onChange, onSubmit,
           <input type="number" value={form.humidity_pct} onChange={set('humidity_pct')} />
         </div>
         <div className="field">
-          <label>Wind speed</label>
+          <label>Wind speed (scaled)</label>
           <input type="number" step="0.1" value={form.windspeed} onChange={set('windspeed')} />
         </div>
       </div>
       {onSubmit && (
-        <button className="btn btn-primary" type="submit">
+        <button className="btn btn-primary" type="submit" disabled={Boolean(submitLabel && submitLabel.includes('Estimating'))}>
           {submitLabel || 'Estimate rentals'}
         </button>
       )}

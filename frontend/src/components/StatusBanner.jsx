@@ -1,9 +1,28 @@
-export default function StatusBanner({ loading, error, empty, waking }) {
+export default function StatusBanner({ loading, error, empty, waking, loadingLabel }) {
   if (waking) {
-    return <div className="banner">Server is waking up. First request on a free host can take up to a minute.</div>;
+    return (
+      <div className="banner status-card">
+        <span className="status-dot" />
+        Connecting to the live API. Please wait a moment.
+      </div>
+    );
   }
-  if (loading) return <div className="banner">Loading live data from the API…</div>;
+  if (loading) {
+    return (
+      <div className="banner status-card">
+        <span className="status-dot" />
+        {loadingLabel || 'Loading live data…'}
+      </div>
+    );
+  }
   if (error) return <div className="banner error-banner">{error}</div>;
-  if (empty) return <div className="banner">No records match the current filters.</div>;
+  if (empty) {
+    return (
+      <div className="empty-state">
+        <strong>No matching records</strong>
+        <p>Adjust the filters or search terms to see results from the dataset.</p>
+      </div>
+    );
+  }
   return null;
 }

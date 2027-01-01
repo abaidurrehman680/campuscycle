@@ -65,8 +65,14 @@ export default function Scenario() {
         </button>
       </form>
       {error && result && <p className="error">{error}</p>}
+      {!result && !loading && (
+        <div className="empty-state" style={{ marginTop: '1rem' }}>
+          <strong>No comparison yet</strong>
+          <p>Set two scenarios and compare them to see estimated hourly rentals.</p>
+        </div>
+      )}
       {result && (
-        <div className="chart-grid" style={{ marginTop: '1rem' }}>
+        <div className="result-grid" style={{ marginTop: '1rem' }}>
           <div className="panel">
             <h3>Scenario A estimate</h3>
             <div className="kpi">

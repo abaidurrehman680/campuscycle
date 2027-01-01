@@ -35,7 +35,7 @@ export default function Layout() {
       <aside className="sidebar">
         <NavLink to="/" className="brand">
           <span className="brand-mark">CampusCycle</span>
-          <span className="brand-sub">Bike Demand</span>
+          <span className="brand-sub">Demand Intelligence</span>
         </NavLink>
         <nav className="side-links">
           {links.map(([to, label]) => (
@@ -60,9 +60,10 @@ export default function Layout() {
           </button>
         </div>
         {waking && (
-          <div className="banner wake">Server is waking up. Please wait a moment and refresh if needed.</div>
+          <div className="banner wake">Connecting to the live API. This can take a few seconds on first load.</div>
         )}
         <Outlet />
+        <footer className="site-footer">Created by Abidur Rahman and Haris Munir</footer>
       </div>
     </div>
   );

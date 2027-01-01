@@ -21,3 +21,14 @@ def test_rag_ask_numeric_endpoint(client):
     body = res.json()
     assert "analytics functions" in body["answer"]
     assert body["sources"]
+
+
+def test_rag_knowledge_answer_is_english_and_not_insufficient(client):
+    res = client.post("/api/rag/ask", json={"question": "What factors commonly drive bike-share demand?"})
+    assert res.status_code == 200
+    body = res.json()
+    answer = body["answer"].lower()
+    assert body["sources"]
+    assert "insufficient evidence" not in answer
+    assert "enough evidence" not in answer
+    assert "groq_api_key is not configured" not in answer

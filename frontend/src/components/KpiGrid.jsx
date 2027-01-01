@@ -1,4 +1,16 @@
-export default function KpiGrid({ kpis }) {
+export default function KpiGrid({ kpis, loading }) {
+  if (loading && !kpis) {
+    return (
+      <div className="grid-kpi">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div className="kpi kpi-skeleton" key={i}>
+            <div className="skeleton-line skeleton-line-sm" />
+            <div className="skeleton-line skeleton-line-lg" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (!kpis) return null;
   const coverage =
     kpis.date_from && kpis.date_to ? `${kpis.date_from} → ${kpis.date_to}` : '—';

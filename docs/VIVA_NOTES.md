@@ -30,7 +30,7 @@ Explain the project as: cleaned hourly bike-share data, explored demand patterns
 24. **How does search work?** Records search matches season, weather, weekday, or datetime text.
 25. **What is RAG?** Retrieve relevant document chunks, then answer with citations.
 26. **Why route numeric questions to analytics?** The LLM must not invent dataset totals.
-27. **What happens without GROQ_API_KEY?** The assistant returns grounded retrieval snippets.
+27. **What happens without XAI_API_KEY?** The assistant returns a grounded English retrieval answer with source titles.
 28. **Name two public RAG sources.** UCI Bike Sharing Dataset and NACTO Bike Share Station Siting Guide.
 29. **What is a current limitation?** The model is historical and citywide, not a live station forecast.
 30. **How would you deploy?** Backend as a Vercel FastAPI function, frontend as a Vercel Vite site with `VITE_API_URL` pointing at the live API.

@@ -30,7 +30,7 @@
       "method": "train_mean_by_hour_and_workingday"
     },
     "random_forest": {
-      "mae": 66.47695527021746,
+      "mae": 66.47695527021747,
       "rmse": 97.08101664067755,
       "r2": 0.8061297126726916
     },

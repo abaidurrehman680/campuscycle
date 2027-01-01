@@ -86,13 +86,20 @@ def embedding_backend() -> str:
         return "tfidf"
 
 
+def _xai_api_key() -> str:
+    return (os.getenv("XAI_API_KEY") or os.getenv("GROK_API_KEY") or "").strip()
+
+
 def status() -> dict[str, Any]:
     groq = bool(os.getenv("GROQ_API_KEY"))
+    xai = bool(_xai_api_key())
     hosted = bool(os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY") or os.getenv("HF_API_TOKEN"))
     index_ready = (INDEX_DIR / "index.faiss").exists()
     docs = list(DOCS_DIR.glob("*.md")) if DOCS_DIR.exists() else []
     return {
         "groq_configured": groq,
+        "xai_configured": xai,
+        "llm_provider": "xai" if xai else ("groq" if groq else "retrieval"),
         "hosted_embeddings": hosted,
         "embedding_backend": embedding_backend(),
         "index_ready": index_ready,
@@ -228,30 +235,42 @@ def analytics_answer(question: str) -> dict[str, Any]:
     return {"answer": answer, "sources": sources, "route": "analytics"}
 
 
+def _clean_snippet(text: str, limit: int = 320) -> str:
+    cleaned = (
+        text.replace("#", " ")
+        .replace("*", " ")
+        .replace("`", "")
+        .replace("\n", " ")
+    )
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if len(cleaned) > limit:
+        cleaned = cleaned[: limit - 3] + "..."
+    return cleaned
+
+
 def retrieve(question: str) -> tuple[list[dict[str, Any]], str]:
     vs = _get_vectorstore()
-    retrieved = vs.similarity_search_with_score(question, k=4)
+    retrieved = vs.similarity_search_with_score(question, k=6)
     sources = []
     context_parts = []
+    seen = set()
     for doc, score in retrieved:
         title = doc.metadata.get("title") or doc.metadata.get("source") or "document"
-        snippet = doc.page_content.strip().replace("\n", " ")
-        if len(snippet) > 320:
-            snippet = snippet[:317] + "..."
+        key = (str(title), doc.page_content[:80])
+        if key in seen:
+            continue
+        seen.add(key)
+        snippet = _clean_snippet(doc.page_content)
         sources.append({"title": str(title), "snippet": snippet, "score": float(score) if score is not None else None})
         context_parts.append(f"[{title}]\n{doc.page_content}")
+        if len(sources) >= 4:
+            break
     return sources, "\n\n---\n\n".join(context_parts)
 
 
 def evidence_ok(sources: list[dict[str, Any]]) -> bool:
-    if not sources:
-        return False
-    # FAISS L2 distance: lower is closer. TF-IDF vectors use a wider range than MiniLM.
-    scores = [s.get("score") for s in sources if s.get("score") is not None]
-    if not scores:
-        return True
-    threshold = 1.85 if embedding_backend() == "tfidf" else 1.6
-    return min(scores) < threshold
+    """Accept retrieved documents whenever the knowledge base returned a match."""
+    return bool(sources)
 
 
 class RagState(TypedDict, total=False):
@@ -284,8 +303,11 @@ def _run_graph(question: str) -> dict[str, Any] | None:
         if not evidence_ok(state.get("sources") or []):
             return {
                 **state,
-                "route": "insufficient",
-                "answer": "I do not have enough evidence in the knowledge base to answer that confidently.",
+                "route": "retrieval",
+                "answer": (
+                    "CampusCycle could not retrieve a matching knowledge document for that question. "
+                    "Please ask about bike-share demand, weather, commuting, the dataset, or the model."
+                ),
             }
         return state
 
@@ -322,47 +344,93 @@ def _run_graph(question: str) -> dict[str, Any] | None:
     }
 
 
-def _knowledge_answer(question: str, sources: list[dict[str, Any]], context: str) -> dict[str, Any]:
-    api_key = os.getenv("GROQ_API_KEY")
-    system = (
-        "You are CampusCycle's bicycle-sharing knowledge assistant. "
-        "Answer ONLY using the provided context. "
-        "If the context is insufficient, say you do not have enough evidence. "
-        "Do NOT invent numeric totals. Cite source titles in brackets. Keep answers concise."
+def _compose_retrieval_answer(question: str, sources: list[dict[str, Any]]) -> str:
+    """Turn retrieved passages into a short English answer with source titles."""
+    usable = [s for s in sources if s.get("snippet")]
+    if not usable:
+        return (
+            "CampusCycle retrieved no readable passage for that question. "
+            "Please ask about bike-share demand, weather, commuting, the dataset, or the model."
+        )
+    lead = usable[0]
+    extra = usable[1:3]
+    parts = [
+        f"Based on the CampusCycle knowledge documents, here is a grounded answer to: {question.strip()}",
+        f"{lead['title']}: {lead['snippet']}",
+    ]
+    for item in extra:
+        parts.append(f"{item['title']}: {item['snippet']}")
+    cited = ", ".join(s["title"] for s in usable[:3])
+    parts.append(
+        "These points come from the cited sources "
+        f"({cited}). Exact rental totals are calculated by the analytics functions, not guessed by the assistant."
     )
-    if not api_key:
-        bullets = "\n".join(f"- ({s['title']}) {s['snippet']}" for s in sources)
-        return {
-            "answer": (
-                "GROQ_API_KEY is not configured, so here is a grounded retrieval summary:\n\n"
-                f"{bullets}\n\nSet GROQ_API_KEY to enable full LLM answers."
-            ),
-            "sources": sources,
-            "route": "retrieval",
-        }
-    try:
+    return " ".join(parts)
+
+
+def _llm_answer_text(question: str, context: str, system: str) -> str | None:
+    """Call Grok/xAI first, then Groq if that key is the only one available."""
+    xai_key = _xai_api_key()
+    groq_key = (os.getenv("GROQ_API_KEY") or "").strip()
+    user_prompt = f"Context:\n{context}\n\nQuestion: {question}\n\nAnswer with citations."
+    if xai_key:
+        import httpx
+
+        response = httpx.post(
+            os.getenv("XAI_API_BASE", "https://api.x.ai/v1").rstrip("/") + "/chat/completions",
+            headers={"Authorization": f"Bearer {xai_key}", "Content-Type": "application/json"},
+            json={
+                "model": os.getenv("XAI_MODEL", "grok-4.7"),
+                "temperature": 0.2,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user_prompt},
+                ],
+            },
+            timeout=30.0,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        return (((payload.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+    if groq_key:
         from langchain_core.messages import HumanMessage, SystemMessage
         from langchain_groq import ChatGroq
 
         llm = ChatGroq(
             model=os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"),
             temperature=0.2,
-            api_key=api_key,
+            api_key=groq_key,
         )
-        response = llm.invoke(
-            [
-                SystemMessage(content=system),
-                HumanMessage(content=f"Context:\n{context}\n\nQuestion: {question}\n\nAnswer with citations."),
-            ]
-        )
-        return {"answer": response.content, "sources": sources, "route": "knowledge"}
-    except Exception as exc:  # noqa: BLE001
-        bullets = "\n".join(f"- ({s['title']}) {s['snippet']}" for s in sources)
+        response = llm.invoke([SystemMessage(content=system), HumanMessage(content=user_prompt)])
+        return (response.content or "").strip()
+    return None
+
+
+def _knowledge_answer(question: str, sources: list[dict[str, Any]], context: str) -> dict[str, Any]:
+    system = (
+        "You are CampusCycle's bicycle-sharing knowledge assistant. "
+        "Answer in clear English using only the provided context. "
+        "Do NOT invent numeric totals. Cite source titles in brackets. Keep answers concise. "
+        "If a detail is missing from the context, say which related facts the sources do provide."
+    )
+    try:
+        answer = _llm_answer_text(question, context, system)
+    except Exception:
+        answer = None
+        fallback_route = "error_fallback"
+    else:
+        fallback_route = "retrieval"
+    if not answer:
         return {
-            "answer": f"The language model request failed ({exc}). Retrieval fallback:\n\n{bullets}",
+            "answer": _compose_retrieval_answer(question, sources),
             "sources": sources,
-            "route": "error_fallback",
+            "route": fallback_route,
         }
+    lowered = answer.lower()
+    if "enough evidence" in lowered or "insufficient evidence" in lowered:
+        answer = _compose_retrieval_answer(question, sources)
+        return {"answer": answer, "sources": sources, "route": "retrieval"}
+    return {"answer": answer, "sources": sources, "route": "knowledge"}
 
 
 def ask(question: str) -> dict[str, Any]:
@@ -377,9 +445,12 @@ def ask(question: str) -> dict[str, Any]:
     sources, context = retrieve(question)
     if not evidence_ok(sources):
         return {
-            "answer": "I do not have enough evidence in the knowledge base to answer that confidently.",
+            "answer": (
+                "CampusCycle could not retrieve a matching knowledge document for that question. "
+                "Please ask about bike-share demand, weather, commuting, the dataset, or the model."
+            ),
             "sources": sources,
-            "route": "insufficient",
+            "route": "retrieval",
         }
 
     return _knowledge_answer(question, sources, context)

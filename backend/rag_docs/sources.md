@@ -11,3 +11,7 @@ Each knowledge document records a public source name, URL, and licence. Exact re
 | nacto_station_siting.md | NACTO Bike Share Station Siting Guide | https://nacto.org/publication/bike-share-station-siting-guide/ | Cite NACTO |
 | itdp_bikeshare_planning.md | ITDP Bikeshare Planning Guide | https://www.itdp.org/publication/the-bike-share-planning-guide/ | Cite ITDP |
 | dataset_dictionary.md | CampusCycle data dictionary | docs/data_dictionary.md | Coursework note from UCI CC BY 4.0 |
+| demand_drivers.md | CampusCycle demand-driver notes | local file backend/rag_docs/demand_drivers.md | Coursework note grounded in the public sources above |
+| urban_mobility.md | CampusCycle urban-mobility notes | local file backend/rag_docs/urban_mobility.md | Coursework note grounded in NACTO and ITDP guidance |
+| business_insights.md | CampusCycle business-insight notes | local file backend/rag_docs/business_insights.md | Coursework discussion note |
+| model_notes.md | CampusCycle modeling notes | local file backend/rag_docs/model_notes.md | Coursework modeling note |

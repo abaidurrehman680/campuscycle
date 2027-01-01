@@ -16,6 +16,7 @@ import { api } from '../api/client';
 import Filters from '../components/Filters';
 import StatusBanner from '../components/StatusBanner';
 import { useFilterState } from '../hooks/useFilters';
+import { monthLabel } from '../utils/chartLabels';
 
 function heatColor(v, max) {
   const t = max ? v / max : 0;
@@ -53,7 +54,7 @@ export default function Insights() {
         if (!alive) return;
         setWeekday((w.labels || []).map((name, i) => ({ name, rentals: w.values[i] })));
         setWeather((we.labels || []).map((name, i) => ({ name, rentals: we.values[i] })));
-        setMonthly((m.labels || []).map((month, i) => ({ month, rentals: m.values[i] })));
+        setMonthly((m.labels || []).map((month, i) => ({ month: monthLabel(month), rentals: m.values[i] })));
         setWorking((wd.labels || []).map((name, i) => ({ name, rentals: wd.values[i] })));
         setHoliday((hol.labels || []).map((name, i) => ({ name, rentals: hol.values[i] })));
         setPoints(t.points || []);
@@ -74,7 +75,7 @@ export default function Insights() {
     <div className="page">
       <div className="section-head">
         <div>
-          <h1>EDA & insights</h1>
+          <h1>Insights and analytics</h1>
           <p>Interactive views of weekday, weather, holiday, month, temperature, and hour-by-day demand.</p>
         </div>
       </div>
@@ -87,7 +88,7 @@ export default function Insights() {
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={weekday}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" hide />
+              <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} />
               <YAxis />
               <Tooltip />
               <Bar dataKey="rentals" fill="#1d4ed8" radius={[8, 8, 0, 0]} isAnimationActive={false} />
@@ -100,7 +101,7 @@ export default function Insights() {
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={weather}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" hide />
+              <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} />
               <YAxis />
               <Tooltip />
               <Bar dataKey="rentals" fill="#0f766e" radius={[8, 8, 0, 0]} isAnimationActive={false} />
@@ -113,8 +114,8 @@ export default function Insights() {
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={working}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
               <Bar dataKey="rentals" fill="#ca8a04" radius={[8, 8, 0, 0]} isAnimationActive={false} />
             </BarChart>
@@ -126,8 +127,8 @@ export default function Insights() {
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={holiday}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
               <Bar dataKey="rentals" fill="#1d4ed8" radius={[8, 8, 0, 0]} isAnimationActive={false} />
             </BarChart>
@@ -139,8 +140,8 @@ export default function Insights() {
           <ResponsiveContainer width="100%" height={250}>
             <LineChart data={monthly}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
+              <XAxis dataKey="month" interval={0} tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
               <Line type="monotone" dataKey="rentals" stroke="#ca8a04" strokeWidth={2} isAnimationActive={false} />
             </LineChart>
@@ -152,8 +153,8 @@ export default function Insights() {
           <ResponsiveContainer width="100%" height={250}>
             <ScatterChart>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="temp_c" name="Temp C" />
-              <YAxis dataKey="cnt" name="Rentals" />
+              <XAxis dataKey="temp_c" name="Temp °C" tick={{ fontSize: 11 }} />
+              <YAxis dataKey="cnt" name="Rentals" tick={{ fontSize: 11 }} />
               <Tooltip />
               <Scatter data={points} fill="#1d4ed8" fillOpacity={0.45} isAnimationActive={false} />
             </ScatterChart>

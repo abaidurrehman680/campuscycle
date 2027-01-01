@@ -91,13 +91,13 @@ export default function Explore() {
                   ['datetime', 'Datetime'],
                   ['season_name', 'Season'],
                   ['weather_name', 'Weather'],
-                  ['temp_c', 'Temp C'],
-                  ['humidity_pct', 'Humidity'],
+                  ['temp_c', 'Temp °C'],
+                  ['humidity_pct', 'Humidity %'],
                   ['holiday', 'Holiday'],
                   ['workingday', 'Working day'],
                   ['casual', 'Casual'],
                   ['registered', 'Registered'],
-                  ['cnt', 'Total'],
+                  ['cnt', 'Total rentals'],
                 ].map(([col, label]) => (
                   <th key={col} onClick={() => toggleSort(col)}>
                     {label}
@@ -114,8 +114,8 @@ export default function Explore() {
                   <td>{r.weather_name}</td>
                   <td>{r.temp_c}</td>
                   <td>{r.humidity_pct}</td>
-                  <td>{r.holiday}</td>
-                  <td>{r.workingday}</td>
+                  <td>{r.holiday ? 'Yes' : 'No'}</td>
+                  <td>{r.workingday ? 'Yes' : 'No'}</td>
                   <td>{r.casual}</td>
                   <td>{r.registered}</td>
                   <td>{r.cnt}</td>
@@ -126,7 +126,7 @@ export default function Explore() {
         </div>
         <div className="pager">
           <button className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Prev
+            Previous
           </button>
           <span className="muted">
             Page {page} / {pages}

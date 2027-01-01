@@ -5,7 +5,7 @@ export default function About() {
     <div className="page">
       <div className="section-head">
         <div>
-          <h1>About & methodology</h1>
+          <h1>About and methodology</h1>
           <p>Dataset source, cleaning, features, Linear Regression, RAG design, and limits.</p>
         </div>
       </div>
@@ -28,7 +28,10 @@ export default function About() {
             </a>
           </p>
           <p className="muted">
-            Live API: <code>{API_URL}</code>
+            Live API:{' '}
+            <a href={API_URL} target="_blank" rel="noreferrer">
+              {API_URL}
+            </a>
           </p>
         </div>
         <div className="panel">
@@ -53,8 +56,8 @@ export default function About() {
           <h3>RAG assistant</h3>
           <p>
             Questions are classified first. Numeric dataset questions go to analytics functions.
-            Knowledge questions retrieve cited public documents from FAISS. Groq generates cited
-            answers when <code>GROQ_API_KEY</code> is set; otherwise retrieval snippets are returned.
+            Knowledge questions retrieve cited public documents from FAISS. The live assistant
+            generates cited English answers with the Grok API.
           </p>
         </div>
       </div>
@@ -68,10 +71,11 @@ export default function About() {
       </div>
       <div className="panel" style={{ marginTop: '1rem' }}>
         <h3>Stack</h3>
-        <p>
-          Python · Pandas · NumPy · Matplotlib · Seaborn · Scikit-learn · LangChain · FAISS ·
-          FastAPI · React · Recharts · Docker · Vercel
-        </p>
+        <div className="stack-list">
+          {['Python', 'Pandas', 'NumPy', 'Matplotlib', 'Seaborn', 'Scikit-learn', 'LangChain', 'FAISS', 'FastAPI', 'React', 'Recharts', 'Docker', 'Vercel'].map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
+import MarkdownText from '../components/MarkdownText';
 import StatusBanner from '../components/StatusBanner';
+import { cleanSnippet, sourceTitle } from '../utils/ragDisplay';
 
 const SUGGESTIONS = [
   'What factors commonly drive bike-share demand?',
@@ -51,29 +53,30 @@ export default function Assistant() {
       </div>
       <div className="panel" style={{ marginBottom: '1rem' }}>
         <div className="muted">
-          Index ready: {status?.index_ready ? 'yes' : 'builds on first ask'} · Docs:{' '}
-          {status?.doc_count ?? '—'} · Groq:{' '}
-          {status?.groq_configured ? 'configured' : 'not set (retrieval fallback)'} · Embeddings:{' '}
-          {status?.hosted_embeddings
-            ? 'hosted API'
-            : status?.embedding_backend === 'tfidf'
-              ? 'TF-IDF'
-              : 'local MiniLM fallback'}
+          {status?.index_ready
+            ? `Knowledge base ready · ${status?.doc_count ?? 0} cited sources`
+            : 'Preparing the knowledge base for the first question'}
+          {status?.xai_configured ? ' · Answers generated in English with citations' : ''}
         </div>
       </div>
       <StatusBanner loading={loading} error={error} />
       <div className="panel chat">
         <div className="chat-log">
-          {log.length === 0 && <p className="muted">Ask a demand, operations, or dataset-number question.</p>}
+          {log.length === 0 && (
+            <div className="empty-state">
+              <strong>Start with a question</strong>
+              <p>Ask about demand drivers, commute patterns, modeling choices, or dataset totals.</p>
+            </div>
+          )}
           {log.map((m, i) => (
             <div key={i} className={`bubble ${m.role === 'user' ? 'user' : 'bot'}`}>
-              <div>{m.text}</div>
+              {m.role === 'bot' ? <MarkdownText text={m.text} /> : <div>{m.text}</div>}
               {m.sources?.length > 0 && (
                 <div className="sources">
                   {m.sources.map((s, j) => (
                     <div className="source" key={j}>
-                      <strong>{s.title}</strong>
-                      <div>{s.snippet}</div>
+                      <strong>{sourceTitle(s.title)}</strong>
+                      <div>{cleanSnippet(s.snippet)}</div>
                     </div>
                   ))}
                 </div>

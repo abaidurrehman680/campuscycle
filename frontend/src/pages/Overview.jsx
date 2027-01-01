@@ -16,6 +16,7 @@ import Filters from '../components/Filters';
 import KpiGrid from '../components/KpiGrid';
 import StatusBanner from '../components/StatusBanner';
 import { useFilterState } from '../hooks/useFilters';
+import { HOUR_TICKS } from '../utils/chartLabels';
 
 export default function Overview() {
   const { options, filters, setFilters, params, bootError } = useFilterState();
@@ -82,7 +83,7 @@ export default function Overview() {
         error={error || bootError}
         empty={!loading && !error && kpis && kpis.records === 0}
       />
-      <KpiGrid kpis={kpis} />
+      <KpiGrid kpis={kpis} loading={loading} />
 
       <div className="chart-grid" style={{ marginTop: '1rem' }}>
         <div className="panel chart-box">
@@ -90,8 +91,8 @@ export default function Overview() {
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={hourly}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="hour" />
-              <YAxis />
+              <XAxis dataKey="hour" ticks={HOUR_TICKS} interval={0} tick={{ fontSize: 10 }} />
+              <YAxis tick={{ fontSize: 11 }} label={{ value: 'Rentals', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
               <Tooltip />
               <Line type="monotone" dataKey="rentals" stroke="#1d4ed8" dot={false} strokeWidth={2} isAnimationActive={false} />
             </LineChart>
@@ -102,8 +103,8 @@ export default function Overview() {
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={season}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} label={{ value: 'Rentals', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
               <Tooltip />
               <Bar dataKey="rentals" fill="#f5c518" radius={[8, 8, 0, 0]} isAnimationActive={false} />
             </BarChart>
